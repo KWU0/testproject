@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>خمّن توب 10</title>
+<meta name="claude:search" content="لعبة تخمين توب 10 بالعربي عن ألعاب الفيديو المشهورة. يكتب اللاعب اسم لعبة ويحاول كشف المراكز العشرة قبل ما يخسر أربع محاولات.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f4eddd;--card:#ebe3d1;--paper:#fffaf0;--ink:#1d1730;--pri:#4f2393;--on:#fff;--ok:#cdeccf;--miss:#f3d3cf;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#17121f;--card:#261f33;--paper:#2f2740;--ink:#f3eefc;--pri:#a67ae8;--on:#17121f;--ok:#24503a;--miss:#5a2b30}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#17121f;--card:#261f33;--paper:#2f2740;--ink:#f3eefc;--pri:#a67ae8;--on:#17121f;--ok:#24503a;--miss:#5a2b30}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,Tahoma,sans-serif}
+main{max-width:680px;margin:auto;padding:16px}
+h1{text-align:center;background:var(--paper);border-radius:18px;padding:14px;font-size:1.35rem}
+form{display:flex;gap:8px;border:2px solid var(--pri);border-radius:18px;padding:6px;background:var(--paper)}
+input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:1.1rem;padding:0 10px}
+button{border:0;border-radius:12px;background:var(--pri);color:var(--on);font:800 1.05rem Tajawal,Tahoma,sans-serif;padding:10px 20px;cursor:pointer}
+.bar{display:flex;justify-content:space-between;margin:18px 0 10px}
+.dots{color:var(--pri);letter-spacing:4px}
+ol{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:10px}
+li{background:var(--card);border-radius:14px;padding:10px;display:flex;gap:8px;align-items:center;min-height:36px;overflow-wrap:anywhere}
+li b{background:var(--paper);color:var(--pri);border-radius:50%;min-width:32px;height:32px;display:grid;place-items:center}
+li.ok{background:var(--ok)}li.miss{background:var(--miss)}
+#msg{text-align:center;min-height:1.5em}
+.foot{text-align:center;font-size:.85rem}
+#again{display:block;margin:10px auto}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title"></h1>
+<select id="topic" aria-label="اختر الموضوع" style="width:100%;margin-bottom:10px;padding:10px;border-radius:12px;background:var(--paper);color:var(--ink);font:inherit"></select>
+<form id="f"><input id="q" placeholder="اكتب تخمينك" autocomplete="off" aria-label="تخمينك"><button>خمّن</button></form>
+<div class="bar"><span id="score"></span><span>المحاولات <span class="dots" id="dots"></span></span></div>
+<p id="msg" aria-live="polite"></p>
+<ol id="list"></ol>
+<button id="again" type="button">العب من جديد</button>
+<p class="foot" id="note"></p>
+</main>
+<script>
+// كل عنصر: الاسم ثم الأسماء المقبولة
+const videoGames=[
+["EA FC (فيفا)","فيفا","fifa","fc","اف سي","ea fc","ea sports fc"],
+["Call of Duty","كود","كول اوف ديوتي","call of duty","cod"],
+["GTA","قراند","جراند","قاتا","حرامي السيارات","gta","grand theft auto"],
+["Minecraft","ماين كرافت","ماينكرافت","minecraft"],
+["Red Dead Redemption 2","ريد ديد","رد ديد","red dead","rdr2","red dead redemption"],
+["Elden Ring","الدن رينق","إلدن رينغ","elden ring"],
+["Tekken 8","تيكن","tekken"],
+["God of War","قود اوف وور","جود اوف وار","god of war"],
+["Spider-Man","سبايدرمان","سبايدر مان","spiderman","spider man"],
+["Assassin's Creed","اساسن","اساسن كريد","assassins creed","assassin's creed"]];
+const L=s=>s.split(",").map(x=>x.split("|"));
+const topics=[
+["أشهر 10 ألعاب مبيعاً بالسعودية",videoGames,"الترتيب تقديري للتسلية، مو إحصائية مبيعات رسمية."],
+["أكبر 10 دول بالمساحة",L("روسيا,كندا,أمريكا|الولايات المتحدة,الصين,البرازيل,أستراليا,الهند,الأرجنتين,كازاخستان,الجزائر"),"ترتيب أمريكا والصين يختلف حسب طريقة القياس."],
+["أكثر 10 دول سكاناً",L("الهند,الصين,أمريكا|الولايات المتحدة,إندونيسيا,باكستان,نيجيريا,البرازيل,بنغلاديش|بنجلاديش,روسيا,إثيوبيا|اثيوبيا"),"حسب تقديرات السنوات الأخيرة."],
+["أطول 10 سور بعدد الآيات",L("البقرة,الشعراء,الأعراف,آل عمران|ال عمران,الصافات,النساء,الأنعام,طه,التوبة,النحل"),"حسب عدد الآيات في المصحف الكوفي."],
+["أعلى 10 جبال بالعالم",L("إيفرست|افرست,كي 2|كيه تو|k2,كانغشنجونغا|كانشينجونغا,لوتسي,ماكالو,تشو أويو,دولاغيري|داولاجيري,ماناسلو,نانغا باربات|نانجا باربات,أنابورنا"),"الارتفاع فوق مستوى سطح البحر."],
+["أول 10 عناصر بالجدول الدوري",L("هيدروجين|الهيدروجين,هيليوم|الهيليوم,ليثيوم|الليثيوم,بيريليوم|البيريليوم,بورون|البورون,كربون|الكربون,نيتروجين|النيتروجين,أكسجين|اوكسجين|الأكسجين,فلور|الفلور,نيون|النيون"),"مرتبة حسب العدد الذري."],
+["أعلى 10 أفلام إيرادات",L("أفنجرز إند جيم|اند قيم|إند غيم|endgame|avengers endgame,أفاتار|افاتار 1|avatar,سبايدرمان براند نيو داي|براند نيو داي|spider man brand new day,أفاتار طريق الماء|افاتار 2|avatar the way of water,تيتانيك|titanic,ني جا 2|نيزا 2|ne zha 2,ستار وورز صحوة القوة|ستار وورز|the force awakens|star wars,أفنجرز إنفينيتي وور|انفنتي وور|infinity war,سبايدرمان نو واي هوم|نو واي هوم|no way home,زوتوبيا 2|زوتروبوليس 2|zootopia 2"),"الإيرادات العالمية حتى ديسمبر 2026 بدون حساب التضخم."],
+["أشهر 10 شخصيات أنمي",L("غوكو|قوكو,ناروتو,لوفي,كونان,بيكاتشو,ليفاي,إيتاتشي|ايتاشي,زورو,فيجيتا,غوجو|قوجو"),"ترتيب تقديري للتسلية."],
+["أشهر 10 مسلسلات خليجية",L("طاش ما طاش|طاش,درب الزلق,شباب البومب,سيلفي,العاصوف,رشاش,خالتي قماشة,رقية وسبيكة,أم هارون,مسامير"),"ترتيب تقديري للتسلية."],
+["أشهر 10 كرتون مدبلج قديم",L("كابتن ماجد,المحقق كونان|كونان,غرانديزر|قرندايزر,عدنان ولينا,سالي,ماوكلي|فتى الأدغال,ريمي,هايدي,القناص,أبطال الديجيتال"),"ترتيب تقديري للتسلية."],
+["أسرع 10 حيوانات",L("الشاهين|صقر الشاهين,العقاب الذهبي,سمكة المرلين|المرلين,الفهد|الشيتا,سمكة الشراع,ظبي البرونغهورن|برونغهورن,الحصان|حصان,الأسد|اسد,غزال طومسون|الغزال|غزال,النعامة|نعامة"),"السرعات تقريبية وتختلف بين المصادر."],
+["أطول 10 أنهار",L("النيل,الأمازون,اليانغتسي,المسيسيبي,ينيسي,النهر الأصفر|الأصفر,أوب,بارانا,الكونغو,آمور"),"قياس أطوال الأنهار يختلف بين المصادر."],
+["أكبر 10 جزر",L("غرينلاند|جرينلاند,غينيا الجديدة,بورنيو,مدغشقر,بافن,سومطرة,هونشو,فيكتوريا,بريطانيا العظمى|بريطانيا,إليسمير"),"حسب المساحة وبدون القارات."],
+["أكثر 10 لغات انتشاراً",L("الإنجليزية|انجليزي,الصينية|صيني|الماندرين,الهندية|هندي,الإسبانية|اسباني,العربية|عربي,الفرنسية|فرنسي,البنغالية|بنغالي,البرتغالية|برتغالي,الروسية|روسي,الأردية|اوردو"),"تقديرية حسب إجمالي المتحدثين."],
+["أشهر 10 ماركات سيارات",L("تويوتا,مرسيدس,بي إم دبليو|bmw,هوندا,فورد,هيونداي,نيسان,لكزس,شيفروليه|شفر,كيا"),"ترتيب تقديري للتسلية."]];
+let games=videoGames;
+const norm=s=>s.toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^a-z0-9\u0621-\u064a]/g,"").replace(/([^k\d])\d+$/,"$1");
+const $=id=>document.getElementById(id);
+let found,lives;
+function draw(){
+  const over=!lives||found.size==10;
+  $("list").innerHTML=games.map((g,i)=>`<li class="${found.has(i)?'ok':over?'miss':''}"><b>${i+1}</b><span dir="auto">${found.has(i)||over?g[0]:'؟؟؟؟؟؟'}</span></li>`).join("");
+  $("score").textContent=`وجدت ${found.size} من 10`;
+  $("dots").textContent="●".repeat(lives)+"○".repeat(4-lives);
+  $("q").disabled=over;
+}
+function reset(){found=new Set();lives=4;$("msg").textContent="";$("q").value="";draw()}
+$("f").onsubmit=e=>{
+  e.preventDefault();
+  const v=norm($("q").value);
+  if(!v||!lives||found.size==10)return;
+  const i=games.findIndex(g=>g.some(n=>norm(n)===v));
+  let m;
+  if(i<0){lives--;m="مو بالقائمة"}
+  else if(found.has(i))m="كشفتها من قبل";
+  else{found.add(i);m="صح عليك"}
+  if(!lives)m="خلصت المحاولات، هذي القائمة كاملة";
+  if(found.size==10)m="كفو، كشفت العشرة كلها";
+  $("msg").textContent=m;$("q").value="";draw();
+};
+$("again").onclick=reset;
+function pick(){const t=topics[$("topic").value];games=t[1];$("title").textContent=t[0];$("note").textContent=t[2];reset()}
+topics.forEach((t,i)=>$("topic").add(new Option(t[0],i)));
+$("topic").onchange=pick;
+pick();
+</script>
+</body>
+</html>
