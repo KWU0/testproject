@@ -29,14 +29,18 @@ li.ok{background:var(--ok)}li.miss{background:var(--miss)}
 </head>
 <body>
 <main>
+<div id="menu" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px"></div>
+<div id="game" hidden>
+<button id="back" type="button">رجوع</button>
 <h1 id="title"></h1>
-<select id="topic" aria-label="اختر الموضوع" style="width:100%;margin-bottom:10px;padding:10px;border-radius:12px;background:var(--paper);color:var(--ink);font:inherit"></select>
+<select id="topic" aria-label="اختر الموضوع" hidden style="width:100%;margin-bottom:10px;padding:10px;border-radius:12px;background:var(--paper);color:var(--ink);font:inherit"></select>
 <form id="f"><input id="q" placeholder="اكتب تخمينك" autocomplete="off" aria-label="تخمينك"><button>خمّن</button></form>
 <div class="bar"><span id="score"></span><span>المحاولات <span class="dots" id="dots"></span></span></div>
 <p id="msg" aria-live="polite"></p>
 <ol id="list"></ol>
 <button id="again" type="button">العب من جديد</button>
 <p class="foot" id="note"></p>
+</div>
 </main>
 <script>
 // كل عنصر: الاسم ثم الأسماء المقبولة
@@ -67,7 +71,13 @@ const topics=[
 ["أطول 10 أنهار",L("النيل,الأمازون,اليانغتسي,المسيسيبي,ينيسي,النهر الأصفر|الأصفر,أوب,بارانا,الكونغو,آمور"),"قياس أطوال الأنهار يختلف بين المصادر."],
 ["أكبر 10 جزر",L("غرينلاند|جرينلاند,غينيا الجديدة,بورنيو,مدغشقر,بافن,سومطرة,هونشو,فيكتوريا,بريطانيا العظمى|بريطانيا,إليسمير"),"حسب المساحة وبدون القارات."],
 ["أكثر 10 لغات انتشاراً",L("الإنجليزية|انجليزي,الصينية|صيني|الماندرين,الهندية|هندي,الإسبانية|اسباني,العربية|عربي,الفرنسية|فرنسي,البنغالية|بنغالي,البرتغالية|برتغالي,الروسية|روسي,الأردية|اوردو"),"تقديرية حسب إجمالي المتحدثين."],
-["أشهر 10 ماركات سيارات",L("تويوتا,مرسيدس,بي إم دبليو|bmw,هوندا,فورد,هيونداي,نيسان,لكزس,شيفروليه|شفر,كيا"),"ترتيب تقديري للتسلية."]];
+["أشهر 10 ماركات سيارات",L("تويوتا,مرسيدس,بي إم دبليو|bmw,هوندا,فورد,هيونداي,نيسان,لكزس,شيفروليه|شفر,كيا"),"ترتيب تقديري للتسلية."],
+["أشهر 10 أكلات سعودية",L("كبسة|الكبسة,مندي|المندي,جريش|الجريش,قرصان|القرصان,مرقوق|المرقوق,سليق|السليق,مطازيز|المطازيز,حنيني|الحنيني,مفطح|المفطح,عريكة|العريكة"),"ترتيب تقديري للتسلية."],
+["أكثر 10 أفلام بشباك التذاكر السعودي 2025",L("F1|ف 1|فورمولا,ليلو وستيتش|lilo and stitch|ستيتش,الزرفة|الزرفه,شباب البومب 2|شباب البومب,هوبال,ماين كرافت|minecraft,ويبنز|weapons,مهمة مستحيلة|mission impossible,إسعاف,العالم الجوراسي|جوراسيك|jurassic world"),"أول 5 حسب Comscore حتى نوفمبر 2025، والباقي تقديري."],
+["أكثر 10 شخصيات محبوبة في مارفل",L("سبايدرمان|سبايدر مان,ايرون مان|آيرون مان,كابتن أمريكا,ثور,ديدبول,وولفرين,هالك,لوكي,بلاك بانثر,دكتور سترينج"),"ترتيب تقديري للتسلية."],
+["أعلى 10 أفلام رعب تقييماً",L("سايكو|psycho,ذا شايننغ|the shining|شايننج,إيلين|alien,ذا ثينغ|the thing,طارد الأرواح الشريرة|the exorcist|اكزورست,جيت أوت|get out,هيريديتري|hereditary,الكونجورينج|the conjuring|كونجورنغ,هالوين|halloween,روزماري بيبي|rosemarys baby"),"ترتيب تقديري للتسلية."],
+["أكثر 10 شخصيات محبوبة في دي سي",L("باتمان,سوبرمان,الجوكر|جوكر,وندر وومن,فلاش|الفلاش,هارلي كوين,أكوامان,نايت وينغ|نايت وينج,جرين لانترن|غرين لانترن,كات وومن"),"ترتيب تقديري للتسلية."],
+["أعلى 10 أفلام أنيميشن إيرادات",L("ني جا 2|نيزا 2|ne zha 2,زوتوبيا 2|zootopia 2,إنسايد آوت 2|قلباً وقالباً 2|inside out 2,الأسد الملك|لايون كينج|the lion king,فروزن 2|ملكة الثلج 2|frozen 2,سوبر ماريو|ماريو|super mario bros,فروزن|ملكة الثلج|frozen,انكريديبلز 2|الخارقون 2|incredibles 2,مينيونز|minions,توي ستوري 5|حكاية لعبة 5|toy story 5"),"إيرادات عالمية تقريبية، ويشمل الأسد الملك 2019."]];
 let games=videoGames;
 const norm=s=>s.toLowerCase().replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^a-z0-9\u0621-\u064a]/g,"").replace(/([^k\d])\d+$/,"$1");
 const $=id=>document.getElementById(id);
@@ -96,8 +106,18 @@ $("f").onsubmit=e=>{
 $("again").onclick=reset;
 function pick(){const t=topics[$("topic").value];games=t[1];$("title").textContent=t[0];$("note").textContent=t[2];reset()}
 topics.forEach((t,i)=>$("topic").add(new Option(t[0],i)));
-$("topic").onchange=pick;
-pick();
+function show(playing){$("menu").style.display=playing?"none":"grid";$("game").hidden=!playing;scrollTo(0,0)}
+const cats=[["🎬","أفلام",[6,16,17,18,19,20]],["🍽️","أكل ومطاعم",[15]],["🎮","ألعاب",[0]],["⚔️","أنمي وكرتون",[7,9]],["🐾","حيوانات",[10]],["💡","عام",[3,4,5,11,12,13,14]],["🌍","مدن ودول",[1,2]],["📺","مسلسلات",[8]]];
+let cat=null;
+const play=i=>{$("topic").value=i;pick();show(true)};
+function card(text,fn,wide){const b=document.createElement("button");b.type="button";b.textContent=text;b.style.cssText="min-height:100px;white-space:pre-line;text-align:start;border-radius:18px;"+(wide?"grid-column:1/-1":"background:var(--card);color:var(--ink)");b.onclick=fn;$("menu").append(b)}
+function menu(){$("menu").textContent="";
+if(!cat){card("🎲 جولة عشوائية\nموضوع من أي تصنيف",()=>{cat=null;play(Math.floor(Math.random()*topics.length))},true);
+cats.forEach(c=>card(c[0]+"\n"+c[1]+"\nالمواضيع: "+c[2].length,()=>{cat=c;menu()}))}
+else{card("رجوع للتصنيفات",()=>{cat=null;menu()},true);cat[2].forEach(i=>card(topics[i][0],()=>play(i)))}
+show(false)}
+$("back").onclick=menu;
+menu();
 </script>
 </body>
 </html>
